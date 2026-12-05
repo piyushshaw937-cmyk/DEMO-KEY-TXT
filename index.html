@@ -514,6 +514,24 @@
             *, *::before, *::after { animation: none !important; transition: none !important; }
             .orb, #particles, .confetti, .ripple { display: none !important; }
         }
+
+        /* --- Countdown timer --- */
+        @keyframes blink   { 50% { opacity: 0.25; } }
+        @keyframes tickpop { 0% { transform: scale(1.18); opacity: 0.7; } 100% { transform: none; opacity: 1; } }
+        .timer { background: rgba(18,14,46,0.8); border: 1px solid var(--card-border); border-radius: 18px; padding: 14px 14px 16px; margin-bottom: 16px; }
+        .timer-label { font-size: 10px; letter-spacing: 3px; color: var(--muted); font-weight: 700; margin-bottom: 12px; }
+        .timer-digits { display: flex; justify-content: center; align-items: flex-start; gap: 6px; }
+        .t-seg { min-width: 64px; }
+        .t-seg b { display: block; font-family: 'Courier New', monospace; font-size: 34px; line-height: 1; color: var(--cyan); text-shadow: 0 0 16px rgba(34,211,238,0.45); }
+        .t-seg small { display: block; margin-top: 6px; font-size: 9px; letter-spacing: 2px; color: var(--muted); font-weight: 700; }
+        .t-sep { font-family: 'Courier New', monospace; font-size: 30px; color: var(--purple); line-height: 1; animation: blink 1s steps(2, start) infinite; }
+        #tS.tick { animation: tickpop 0.3s ease-out; }
+        .timer-bar { height: 6px; border-radius: 99px; background: rgba(155,127,232,0.15); margin-top: 14px; overflow: hidden; }
+        .timer-fill { height: 100%; width: 100%; background: var(--grad); border-radius: 99px; transition: width 1s linear; }
+        .timer.warn .t-seg b { color: #ffc857; text-shadow: 0 0 16px rgba(255,200,87,0.45); }
+        .timer.warn .timer-fill { background: linear-gradient(90deg, #ffc857, #ff9f43); }
+        .timer.danger .t-seg b { color: var(--error); text-shadow: 0 0 16px rgba(255,93,115,0.5); }
+        .timer.danger .timer-fill { background: linear-gradient(90deg, #ff5d73, #ff8a9a); }
     </style>
 </head>
 <body>
@@ -566,6 +584,18 @@
 
             <div class="divider"></div>
             <div class="expires">EXPIRES: <span id="expiresText">--</span></div>
+
+            <div class="timer" id="timerBox">
+                <div class="timer-label">KEY EXPIRES IN</div>
+                <div class="timer-digits">
+                    <div class="t-seg"><b id="tH">00</b><small>HRS</small></div>
+                    <span class="t-sep">:</span>
+                    <div class="t-seg"><b id="tM">00</b><small>MIN</small></div>
+                    <span class="t-sep">:</span>
+                    <div class="t-seg"><b id="tS">00</b><small>SEC</small></div>
+                </div>
+                <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+            </div>
 
             <div class="key-label"><span>YOUR ACCESS KEY</span><span>SECURE</span></div>
             <div class="key-box">
@@ -760,6 +790,43 @@
         });
     }
     showExpiry();
+
+    // --- Live countdown (key jis time par badalti hai, usi tak ginti) ---
+    let timerDay = Math.floor(Date.now() / 86400000);
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function tickTimer() {
+        const dayMs = 86400000;
+        const now = Date.now();
+        const dayNow = Math.floor(now / dayMs);
+        const left = (dayNow + 1) * dayMs - now;
+
+        // Naya din = nayi key: key dobara banao aur timer naye sire se shuru
+        if (dayNow !== timerDay) {
+            timerDay = dayNow;
+            showExpiry();
+            const mc = document.getElementById('mainContainer');
+            if (mc && mc.style.display === 'block') generateLockedKey();
+        }
+
+        const h = Math.floor(left / 3600000);
+        const m = Math.floor((left % 3600000) / 60000);
+        const sec = Math.floor((left % 60000) / 1000);
+        const tH = document.getElementById('tH'), tM = document.getElementById('tM'), tS = document.getElementById('tS');
+        if (!tH) return;
+        tH.innerText = pad2(h); tM.innerText = pad2(m); tS.innerText = pad2(sec);
+        tS.classList.remove('tick'); void tS.offsetWidth; tS.classList.add('tick');
+
+        const fill = document.getElementById('timerFill');
+        if (fill) fill.style.width = (left / dayMs * 100) + '%';
+        const box = document.getElementById('timerBox');
+        if (box) {
+            box.classList.toggle('warn', left <= 3600000 && left > 300000);
+            box.classList.toggle('danger', left <= 300000);
+        }
+    }
+    tickTimer();
+    setInterval(tickTimer, 1000);
+    document.addEventListener('visibilitychange', tickTimer);
 
 
     // ===================== Animations (sirf look ke liye) =====================
