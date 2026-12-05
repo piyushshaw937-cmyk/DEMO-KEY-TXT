@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Key Generated | Alpha Modz</title>
+    <title>Key Generated | Alpha Lag</title>
     <style>
         :root {
             --bg: #0e0a22;
@@ -388,6 +388,132 @@
             box-shadow: 0 6px 20px rgba(8,4,30,0.6);
         }
         .music-btn.off { color: var(--muted); }
+
+        /* ===================== ANIMATIONS ===================== */
+        @keyframes fadeUp   { from { opacity: 0; transform: translateY(22px) scale(0.98); } to { opacity: 1; transform: none; } }
+        @keyframes spinRev  { to { transform: rotate(-360deg); } }
+        @keyframes gridmove { to { transform: translate(42px, 42px); } }
+        @keyframes drift1   { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(60px, 80px) scale(1.2); } }
+        @keyframes drift2   { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-70px, -60px) scale(1.15); } }
+        @keyframes drift3   { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(50px,-50px) scale(1.1); } 66% { transform: translate(-40px, 40px) scale(0.95); } }
+        @keyframes twinkle  { 0%,100% { opacity: 0.25; transform: scale(1); } 50% { opacity: 1; transform: scale(2); } }
+        @keyframes rise     { 0% { transform: translate(0,0); opacity: 0; } 10% { opacity: 0.9; } 90% { opacity: 0.6; } 100% { transform: translate(var(--sx), -110vh); opacity: 0; } }
+        @keyframes shine    { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        @keyframes floaty   { 0%,100% { transform: translateY(0); box-shadow: 0 0 30px rgba(155,127,232,0.35); } 50% { transform: translateY(-6px); box-shadow: 0 0 46px rgba(34,211,238,0.5); } }
+        @keyframes dotpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(34,211,238,0.6); } 50% { box-shadow: 0 0 0 6px rgba(34,211,238,0); } }
+        @keyframes sweep    { 0% { transform: translateX(-160%) skewX(-20deg); } 55%,100% { transform: translateX(420%) skewX(-20deg); } }
+        @keyframes glowpulse{ 0%,100% { box-shadow: 0 8px 24px rgba(34,211,238,0.18); } 50% { box-shadow: 0 8px 38px rgba(155,127,232,0.55); } }
+        @keyframes boxpulse { 0%,100% { box-shadow: inset 0 0 24px rgba(34,211,238,0.06), 0 0 0 rgba(34,211,238,0); } 50% { box-shadow: inset 0 0 30px rgba(34,211,238,0.12), 0 0 22px rgba(34,211,238,0.22); } }
+        @keyframes reveal   { 0% { box-shadow: 0 0 0 0 rgba(34,211,238,0.7); border-color: #ffffff; } 50% { box-shadow: 0 0 46px 6px rgba(34,211,238,0.55); } 100% { box-shadow: 0 0 0 0 rgba(34,211,238,0); } }
+        @keyframes keyin    { from { opacity: 0; letter-spacing: 3px; filter: blur(6px); } to { opacity: 1; letter-spacing: 1px; filter: blur(0); } }
+        @keyframes lineSweep{ 0% { right: -10%; opacity: 0; } 15%,80% { opacity: 0.5; } 100% { right: 95%; opacity: 0; } }
+        @keyframes ripple   { to { transform: scale(1); opacity: 0; } }
+        @keyframes burst    { from { transform: translate(-50%,-50%) scale(1) rotate(0); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3) rotate(360deg); opacity: 0; } }
+        @keyframes pop      { 0% { transform: scale(1); } 35% { transform: scale(1.08); } 70% { transform: scale(0.97); } 100% { transform: scale(1); } }
+        @keyframes planefly { 0% { transform: translate(0,0) rotate(0) scale(1); opacity: 1; } 40% { transform: translate(46px,-34px) rotate(18deg) scale(1.25); opacity: 1; } 41% { transform: translate(-46px,34px) scale(0.6); opacity: 0; } 100% { transform: translate(0,0) scale(1); opacity: 1; } }
+        @keyframes playpop  { 0% { transform: scale(1); } 30% { transform: scale(1.5) rotate(-8deg); } 60% { transform: scale(0.9) rotate(6deg); } 100% { transform: scale(1); } }
+        @keyframes planeidle{ 0%,100% { transform: translate(0,0); } 50% { transform: translate(3px,-3px) rotate(6deg); } }
+        @keyframes ytidle   { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+        @keyframes ring     { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.8); opacity: 0; } }
+        @keyframes shake    { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+        @keyframes alertpulse { 0% { box-shadow: 0 0 0 0 rgba(255,93,115,0.55); } 100% { box-shadow: 0 0 0 20px rgba(255,93,115,0); } }
+
+        /* --- Background --- */
+        body::before { inset: -42px; animation: gridmove 8s linear infinite; will-change: transform; }
+        .orb { position: fixed; border-radius: 50%; filter: blur(55px); pointer-events: none; z-index: 0; will-change: transform; }
+        .orb.o1 { width: 260px; height: 260px; top: -60px;  left: -90px;  background: rgba(155,127,232,0.38); animation: drift1 14s ease-in-out infinite; }
+        .orb.o2 { width: 230px; height: 230px; bottom: -70px; right: -80px; background: rgba(34,211,238,0.28); animation: drift2 16s ease-in-out infinite; }
+        .orb.o3 { width: 180px; height: 180px; top: 45%; left: 55%; background: rgba(155,127,232,0.22); animation: drift3 19s ease-in-out infinite; }
+        .spark { animation: twinkle 3s ease-in-out infinite; }
+        .spark.b { animation-delay: 0.8s; }
+        .spark.c { animation-delay: 1.6s; }
+        .spark.d { animation-delay: 2.4s; }
+        #particles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+        #particles span { position: absolute; bottom: -12px; border-radius: 50%; opacity: 0; animation: rise linear infinite; will-change: transform; }
+
+        /* --- Page entrance --- */
+        .topbar   { animation: fadeUp 0.7s cubic-bezier(0.2,0.8,0.2,1) backwards; }
+        .hero     { animation: fadeUp 0.8s cubic-bezier(0.2,0.8,0.2,1) 0.1s backwards; }
+        h1        { animation: fadeUp 0.7s cubic-bezier(0.2,0.8,0.2,1) 0.25s backwards, shine 7s ease-in-out infinite; background-image: linear-gradient(90deg, #ffffff, #22d3ee, #9b7fe8, #ffffff); background-size: 300% 100%; }
+        .subtitle { animation: fadeUp 0.7s cubic-bezier(0.2,0.8,0.2,1) 0.35s backwards; }
+        .card     { animation: fadeUp 0.8s cubic-bezier(0.2,0.8,0.2,1) 0.4s backwards; }
+        .card > :not(.btn):not(.social) { animation: fadeUp 0.6s cubic-bezier(0.2,0.8,0.2,1) backwards; }
+        .card > :nth-child(1) { animation-delay: 0.57s; }
+        .card > :nth-child(2) { animation-delay: 0.64s; }
+        .card > :nth-child(3) { animation-delay: 0.71s; }
+        .card > :nth-child(4) { animation-delay: 0.78s; }
+        .card > :nth-child(5) { animation-delay: 0.85s; }
+        .card > :nth-child(6) { animation-delay: 0.92s; }
+        .card > :nth-child(7) { animation-delay: 0.99s; }
+        .card > :nth-child(8) { animation-delay: 1.06s; }
+        .card > :nth-child(9) { animation-delay: 1.13s; }
+        .card > :nth-child(10) { animation-delay: 1.20s; }
+        .card > :nth-child(11) { animation-delay: 1.27s; }
+        .card > :nth-child(12) { animation-delay: 1.34s; }
+        .social > * { animation: fadeUp 0.6s cubic-bezier(0.2,0.8,0.2,1) backwards; }
+        .social > :nth-child(1) { animation-delay: 1.3s; }
+        .social > :nth-child(2) { animation-delay: 1.4s; }
+        .card > .card-foot { animation-delay: 1.5s; }
+        #copyBtn {
+            animation-name: fadeUp, glowpulse;
+            animation-duration: 0.6s, 2.8s;
+            animation-delay: 1.2s, 2s;
+            animation-iteration-count: 1, infinite;
+            animation-fill-mode: backwards, none;
+            animation-timing-function: cubic-bezier(0.2,0.8,0.2,1), ease-in-out;
+        }
+
+        /* --- Logo, dots, key box --- */
+        .hero-arc2 { position: absolute; inset: 15px; border-radius: 50%; border: 1px dashed rgba(34,211,238,0.55); animation: spinRev 12s linear infinite; }
+        .key-icon { animation: floaty 4s ease-in-out infinite; }
+        .dot { animation: dotpulse 2s ease-out infinite; }
+        .card::after { animation: lineSweep 7s ease-in-out infinite; }
+        .key-box { animation: boxpulse 3.2s ease-in-out infinite; }
+        .key-box.reveal { animation: reveal 0.9s ease-out; }
+        .key-box.reveal #finalKey { display: inline-block; animation: keyin 0.8s ease-out; }
+        .tile { transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; }
+        .tile:hover { transform: translateY(-3px); border-color: var(--cyan); box-shadow: 0 8px 20px rgba(34,211,238,0.15); }
+
+        /* --- Buttons: shimmer, press, ripple --- */
+        .btn, .btn-social { position: relative; overflow: hidden; -webkit-user-select: none; user-select: none; }
+        .btn::before, .btn-social::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            width: 35%; height: 100%;
+            background: linear-gradient(100deg, transparent, rgba(255,255,255,0.35), transparent);
+            transform: translateX(-160%) skewX(-20deg);
+            animation: sweep 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .btn-social::before { background: linear-gradient(100deg, transparent, rgba(255,255,255,0.18), transparent); }
+        .btn-telegram::before { animation-delay: 1s; }
+        .btn-youtube::before  { animation-delay: 2s; }
+        .btn:active, .btn-social:active { transform: scale(0.96); transition-duration: 0.1s; }
+        .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.45); transform: scale(0); animation: ripple 0.7s ease-out forwards; pointer-events: none; }
+        .confetti { position: fixed; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; z-index: 200; animation: burst 0.9s ease-out forwards; }
+
+        #copyBtn.copied { animation: pop 0.55s ease-out; }
+        .btn-telegram svg { animation: planeidle 2.6s ease-in-out infinite; }
+        .btn-youtube svg  { animation: ytidle 2.4s ease-in-out infinite; }
+        .btn-telegram.sent svg { animation: planefly 1s ease-in-out; }
+        .btn-youtube.sent svg  { animation: playpop 0.8s ease-out; }
+        .btn-telegram.sent { box-shadow: 0 0 42px rgba(155,127,232,0.65); }
+        .btn-youtube.sent  { box-shadow: 0 0 42px rgba(34,211,238,0.6); }
+
+        /* --- Music button pulse --- */
+        .music-btn::after { content: none; }
+        .music-btn:not(.off)::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--cyan); animation: ring 1.8s ease-out infinite; pointer-events: none; }
+
+        /* --- Bypass card --- */
+        #bypassContainer .error-card { animation: shake 0.6s ease-out; }
+        .alert-icon { animation: alertpulse 1.6s ease-out infinite; }
+
+        /* --- Reduced motion --- */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .orb, #particles, .confetti, .ripple { display: none !important; }
+        }
     </style>
 </head>
 <body>
@@ -396,6 +522,10 @@
 <div class="spark b"></div>
 <div class="spark c"></div>
 <div class="spark d"></div>
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+<div class="orb o3"></div>
+<div id="particles"></div>
 
 <div class="container">
     <div id="mainContainer">
@@ -404,7 +534,7 @@
             <div class="brand">
                 <div class="brand-logo"><img src="./assets/logo.png" alt="ALPHA"></div>
                 <div>
-                    <div class="brand-name">ALPHA MODZ</div>
+                    <div class="brand-name">ALPHA LAG</div>
                     <div class="brand-sub">KEY GENERATION SYSTEM</div>
                 </div>
             </div>
@@ -413,6 +543,7 @@
 
         <div class="hero">
             <div class="hero-arc"></div>
+            <div class="hero-arc2"></div>
             <div class="key-icon">
                 <img src="./assets/logo.png" alt="ALPHA">
             </div>
@@ -474,7 +605,7 @@
         </div>
     </div>
 
-    <div class="footer">UNKNOWN MODZ SECURITY SYSTEM</div>
+    <div class="footer">ALPHA LAG SECURITY SYSTEM</div>
 </div>
 
 <audio id="bgMusic" src="./assets/music.mp3" loop preload="auto"></audio>
@@ -551,9 +682,12 @@
             const btn = document.getElementById('copyBtn');
             btn.innerText = "COPIED SUCCESSFULLY! ✅";
             btn.style.background = "#22d3ee";
+            btn.classList.add('copied');
+            celebrate(btn);
             setTimeout(() => { 
                 btn.innerText = "COPY TO CLIPBOARD"; 
                 btn.style.background = "";
+                btn.classList.remove('copied');
             }, 2000);
         });
     }
@@ -626,6 +760,78 @@
         });
     }
     showExpiry();
+
+
+    // ===================== Animations (sirf look ke liye) =====================
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function burst(el, n) {
+        if (reduceMotion) return;
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const cols = ['#22d3ee', '#9b7fe8', '#ffffff', '#7ef0ff'];
+        for (let i = 0; i < (n || 16); i++) {
+            const s = document.createElement('span');
+            const ang = Math.random() * Math.PI * 2;
+            const dist = 60 + Math.random() * 100;
+            s.className = 'confetti';
+            s.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;--dx:' + (Math.cos(ang) * dist) + 'px;--dy:' + (Math.sin(ang) * dist) + 'px;background:' + cols[i % cols.length] + ';';
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 1000);
+        }
+    }
+
+    function celebrate(btn) {
+        burst(btn, 22);
+        const box = document.querySelector('.key-box');
+        if (box) { box.classList.remove('reveal'); void box.offsetWidth; box.classList.add('reveal'); setTimeout(() => box.classList.remove('reveal'), 1000); }
+    }
+
+    // Ripple har button par
+    document.addEventListener('pointerdown', function (e) {
+        const t = e.target.closest ? e.target.closest('.btn, .btn-social') : null;
+        if (!t) return;
+        const r = t.getBoundingClientRect();
+        const size = Math.max(r.width, r.height) * 2;
+        const s = document.createElement('span');
+        s.className = 'ripple';
+        s.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (e.clientX - r.left - size / 2) + 'px;top:' + (e.clientY - r.top - size / 2) + 'px;';
+        t.appendChild(s);
+        setTimeout(() => s.remove(), 750);
+    }, { passive: true });
+
+    // Telegram / YouTube click animation
+    document.querySelectorAll('.btn-telegram, .btn-youtube').forEach(function (a) {
+        a.addEventListener('click', function () {
+            a.classList.add('sent');
+            burst(a, 14);
+            setTimeout(() => a.classList.remove('sent'), 1100);
+        });
+    });
+
+    // Key aate hi flash + blur-in animation
+    const keyEl = document.getElementById('finalKey');
+    if (keyEl && window.MutationObserver) {
+        new MutationObserver(function () {
+            const box = document.querySelector('.key-box');
+            if (!box) return;
+            box.classList.remove('reveal'); void box.offsetWidth; box.classList.add('reveal');
+            setTimeout(() => box.classList.remove('reveal'), 1000);
+        }).observe(keyEl, { childList: true, characterData: true, subtree: true });
+    }
+
+    // Upar uthte particles
+    (function () {
+        const wrap = document.getElementById('particles');
+        if (!wrap || reduceMotion) return;
+        const cols = ['#22d3ee', '#9b7fe8', '#ffffff'];
+        for (let i = 0; i < 22; i++) {
+            const p = document.createElement('span');
+            const size = 2 + Math.random() * 3;
+            p.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + size + 'px;height:' + size + 'px;background:' + cols[i % 3] + ';box-shadow:0 0 8px ' + cols[i % 3] + ';--sx:' + ((Math.random() * 80) - 40) + 'px;animation-duration:' + (9 + Math.random() * 9) + 's;animation-delay:' + (-Math.random() * 14) + 's;';
+            wrap.appendChild(p);
+        }
+    })();
 
     window.onload = checkSecurity;
 </script>
