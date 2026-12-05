@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Key Generated | Unknown Modz</title>
+    <title>Key Generated | Alpha Modz</title>
     <style>
         :root { --bg: #000000; --card: #121212; --text: #ffffff; --accent: #00ff88; --error: #ff4444; }
         
@@ -139,7 +139,7 @@
 <div class="container">
     <div id="mainContainer">
         <div class="key-icon">
-            <img src="./assets/logo.png" alt="UKM">
+            <img src="./assets/logo.png" alt="ALPHA">
         </div>
 
         <h1>Access Unlocked</h1>
@@ -211,7 +211,7 @@
         
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         let segments = [];
-        for(let i=0; i<4; i++) {
+        for(let i=0; i<3; i++) {
             let s = "";
             for(let j=0; j<4; j++) {
                 let r = Math.floor(rnd() * chars.length);
@@ -220,7 +220,7 @@
             segments.push(s);
         }
 
-        const finalKey = "UKM-" + segments.join("-");
+        const finalKey = "ALPHA-" + segments.join("-");
         document.getElementById('finalKey').innerText = finalKey;
 
     } catch (err) {
