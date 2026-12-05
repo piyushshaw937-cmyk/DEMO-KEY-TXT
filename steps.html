@@ -941,15 +941,15 @@
                     <div class="step-item">
                         <div class="step-num">1</div>
                         <div>
-                            <div class="step-name">Verify you are human</div>
-                            <div class="step-desc">Quick security check</div>
+                            <div class="step-name">Subscribe on YouTube</div>
+                            <div class="step-desc">Subscribe to our channel first</div>
                         </div>
                     </div>
                     <div class="step-item">
                         <div class="step-num">2</div>
                         <div>
-                            <div class="step-name">Redirect to gateway</div>
-                            <div class="step-desc">Secure access route</div>
+                            <div class="step-name">Complete the shortener link</div>
+                            <div class="step-desc">Finish the link to continue</div>
                         </div>
                     </div>
                     <div class="step-item">
@@ -969,8 +969,8 @@
                     </div>
                 </div>
 
-                <button id="continueBtn" type="button" class="primary-btn" onclick="startVerification()">
-                    Continue to Verification ➔
+                <button id="continueBtn" type="button" class="primary-btn" onclick="handleContinue()">
+                    Step 1: Subscribe on YouTube ▶
                 </button>
                 <div class="enter-hint">Press <kbd>Enter</kbd> to continue</div>
             </section>
@@ -995,7 +995,10 @@
     </audio>
 
     <script>
-        const VERIFY_URL = "https://t.me/Alphaxmodofficial";
+        // 👇 Apni shortener link yahan paste karo (Step 2 mein yahi khulegi)
+        const SHORTENER_URL = "https://t.me/Alphaxmodofficial";
+        const YT_WAIT_SECONDS = 10; // YouTube step ke baad kitne second wait
+        const YT_DONE_KEY = "alpha_yt_done";
         const YOUTUBE_URL = "https://youtube.com/@alphaxmod1?feature=shared";
         const TELEGRAM_URL = "https://t.me/+4b0xpjmStexmMjU1";
 
@@ -1078,18 +1081,57 @@
             if (pillText) readyPill.textContent = pillText;
         }
 
+        let stage = 0; // 0 = YouTube baaki, 1 = wait chal raha, 2 = shortener ke liye ready
+        let ytTimer = null;
+
         function runStepSequence() {
-            setTimeout(() => {
-                setStepStage(1, 33, "Step 1 of 3 • Human check", "● STEP 1");
-            }, 220);
+            let done = false;
+            try { done = localStorage.getItem(YT_DONE_KEY) === "1"; } catch (e) {}
+            if (done) {
+                finishYoutubeStep();
+            } else {
+                setTimeout(() => {
+                    setStepStage(0, 0, "Step 1 of 3 • Subscribe on YouTube", "● STEP 1");
+                    statusTitle.textContent = "Subscribe Required";
+                }, 220);
+            }
+        }
 
-            setTimeout(() => {
-                setStepStage(2, 66, "Step 2 of 3 • Gateway route", "● STEP 2");
-            }, 720);
+        function finishYoutubeStep() {
+            stage = 2;
+            try { localStorage.setItem(YT_DONE_KEY, "1"); } catch (e) {}
+            statusTitle.textContent = "YouTube Step Complete";
+            setStepStage(1, 33, "Step 2 of 3 • Complete the shortener link", "● STEP 2");
+            continueBtn.disabled = false;
+            continueBtn.textContent = "Step 2: Continue to Verification ➔";
+        }
 
-            setTimeout(() => {
-                setStepStage(3, 100, "All 3 steps ready", "● READY");
-            }, 1250);
+        function startYoutubeStep() {
+            stage = 1;
+            window.open(YOUTUBE_URL, "_blank", "noopener,noreferrer");
+            continueBtn.disabled = true;
+            statusTitle.textContent = "Waiting for Subscribe";
+            let left = YT_WAIT_SECONDS;
+            const paint = () => {
+                continueBtn.textContent = "Checking subscription... " + left + "s";
+                statusSub.textContent = "Subscribe & come back • " + left + "s";
+            };
+            paint();
+            ytTimer = setInterval(() => {
+                left--;
+                if (left <= 0) {
+                    clearInterval(ytTimer);
+                    finishYoutubeStep();
+                } else {
+                    paint();
+                }
+            }, 1000);
+        }
+
+        function handleContinue() {
+            if (isRedirecting) return;
+            if (stage === 0) startYoutubeStep();
+            else if (stage === 2) startVerification();
         }
 
         function syncAudioIcon() {
@@ -1132,12 +1174,12 @@
             }
 
             continueBtn.disabled = true;
-            continueBtn.textContent = "Opening Gateway...";
-            statusTitle.textContent = "Connecting to Gateway";
-            setStepStage(3, 100, "Redirecting to verification...", "● ROUTING");
+            continueBtn.textContent = "Opening Link...";
+            statusTitle.textContent = "Opening Shortener";
+            setStepStage(2, 66, "Opening shortener link...", "● ROUTING");
 
             setTimeout(() => {
-                window.location.href = VERIFY_URL;
+                window.location.href = SHORTENER_URL;
             }, 420);
         }
 
@@ -1153,7 +1195,7 @@
                     enableMusic();
                 } else if (document.activeElement.tagName !== "BUTTON") {
                     event.preventDefault();
-                    startVerification();
+                    handleContinue();
                 }
             }
         });
