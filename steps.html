@@ -942,21 +942,21 @@
                         <div class="step-num">1</div>
                         <div>
                             <div class="step-name">Subscribe on YouTube</div>
-                            <div class="step-desc">Subscribe to our channel first</div>
+                            <div class="step-desc">Subscribe, then come back to this page</div>
                         </div>
                     </div>
                     <div class="step-item">
                         <div class="step-num">2</div>
                         <div>
                             <div class="step-name">Complete the shortener link</div>
-                            <div class="step-desc">Finish the link to continue</div>
+                            <div class="step-desc">Finish the link, you will come back here</div>
                         </div>
                     </div>
                     <div class="step-item">
                         <div class="step-num">3</div>
                         <div>
-                            <div class="step-name">Receive your key</div>
-                            <div class="step-desc">Delivered instantly</div>
+                            <div class="step-name">Get your key</div>
+                            <div class="step-desc">Tap to receive your key</div>
                         </div>
                     </div>
                 </div>
@@ -997,8 +997,12 @@
     <script>
         // 👇 Apni shortener link yahan paste karo (Step 2 mein yahi khulegi)
         const SHORTENER_URL = "https://t.me/Alphaxmodofficial";
-        const YT_WAIT_SECONDS = 10; // YouTube step ke baad kitne second wait
+        // 👇 Step 3 ka link (Get Key) yahan paste karo
+        const KEY_URL = "https://piyushshaw937-cmyk.github.io/DEMO-KEY-TXT/index.html?source=official";
+        const KEY_WAIT_SECONDS = 3; // Step 3 par 100% ke baad countdown
         const YT_DONE_KEY = "alpha_yt_done";
+        const SHORT_START_KEY = "alpha_short_started";
+        // Shortener ka destination yeh hona chahiye: <is page ka link>?verified=1
         const YOUTUBE_URL = "https://youtube.com/@alphaxmod1?feature=shared";
         const TELEGRAM_URL = "https://t.me/+4b0xpjmStexmMjU1";
 
@@ -1081,13 +1085,22 @@
             if (pillText) readyPill.textContent = pillText;
         }
 
-        let stage = 0; // 0 = YouTube baaki, 1 = wait chal raha, 2 = shortener ke liye ready
-        let ytTimer = null;
+        let stage = 0; // 0 = YouTube baaki, 1 = YouTube gaya (wapas aane ka wait), 2 = shortener ready, 3 = key ready
+        let leftPage = false;
+
+        function lsGet(k) { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } }
+        function lsSet(k) { try { localStorage.setItem(k, "1"); } catch (e) {} }
 
         function runStepSequence() {
-            let done = false;
-            try { done = localStorage.getItem(YT_DONE_KEY) === "1"; } catch (e) {}
-            if (done) {
+            const params = new URLSearchParams(location.search);
+            const backFromShortener = params.get("verified") === "1" && lsGet(SHORT_START_KEY);
+            if (params.has("verified") && window.history.replaceState) {
+                window.history.replaceState(null, "", location.pathname);
+            }
+
+            if (backFromShortener && lsGet(YT_DONE_KEY)) {
+                finishShortenerStep();
+            } else if (lsGet(YT_DONE_KEY)) {
                 finishYoutubeStep();
             } else {
                 setTimeout(() => {
@@ -1098,40 +1111,48 @@
         }
 
         function finishYoutubeStep() {
+            if (stage >= 2) return;
             stage = 2;
-            try { localStorage.setItem(YT_DONE_KEY, "1"); } catch (e) {}
-            statusTitle.textContent = "YouTube Step Complete";
+            lsSet(YT_DONE_KEY);
+            statusTitle.textContent = "YouTube Verified";
             setStepStage(1, 33, "Step 2 of 3 • Complete the shortener link", "● STEP 2");
             continueBtn.disabled = false;
             continueBtn.textContent = "Step 2: Continue to Verification ➔";
         }
 
+        function finishShortenerStep() {
+            stage = 3;
+            statusTitle.textContent = "Shortener Verified";
+            setStepStage(2, 66, "Step 3 of 3 • Get your key", "● STEP 3");
+            continueBtn.disabled = false;
+            continueBtn.textContent = "Step 3: Get Your Key 🔑";
+        }
+
         function startYoutubeStep() {
             stage = 1;
-            window.open(YOUTUBE_URL, "_blank", "noopener,noreferrer");
-            continueBtn.disabled = true;
+            leftPage = false;
             statusTitle.textContent = "Waiting for Subscribe";
-            let left = YT_WAIT_SECONDS;
-            const paint = () => {
-                continueBtn.textContent = "Checking subscription... " + left + "s";
-                statusSub.textContent = "Subscribe & come back • " + left + "s";
-            };
-            paint();
-            ytTimer = setInterval(() => {
-                left--;
-                if (left <= 0) {
-                    clearInterval(ytTimer);
-                    finishYoutubeStep();
-                } else {
-                    paint();
-                }
-            }, 1000);
+            statusSub.textContent = "Subscribe, then come back to this page";
+            continueBtn.disabled = true;
+            continueBtn.textContent = "Subscribe & come back...";
+            window.open(YOUTUBE_URL, "_blank", "noopener,noreferrer");
         }
+
+        // User YouTube par jaakar wapas website par aaye -> step 1 verify
+        function onReturn() {
+            if (stage !== 1) return;
+            if (document.hidden) { leftPage = true; return; }
+            if (leftPage) finishYoutubeStep();
+        }
+        document.addEventListener("visibilitychange", onReturn);
+        window.addEventListener("blur", () => { if (stage === 1) leftPage = true; });
+        window.addEventListener("focus", () => { if (stage === 1 && leftPage) finishYoutubeStep(); });
 
         function handleContinue() {
             if (isRedirecting) return;
             if (stage === 0) startYoutubeStep();
-            else if (stage === 2) startVerification();
+            else if (stage === 2) startShortener();
+            else if (stage === 3) startKeyCountdown();
         }
 
         function syncAudioIcon() {
@@ -1165,22 +1186,44 @@
             }
         }
 
-        function startVerification() {
+        function startShortener() {
             if (isRedirecting) return;
             isRedirecting = true;
+            if (!soundModal.classList.contains("hidden")) soundModal.classList.add("hidden");
 
-            if (!soundModal.classList.contains("hidden")) {
-                soundModal.classList.add("hidden");
-            }
-
+            lsSet(SHORT_START_KEY);
             continueBtn.disabled = true;
             continueBtn.textContent = "Opening Link...";
             statusTitle.textContent = "Opening Shortener";
-            setStepStage(2, 66, "Opening shortener link...", "● ROUTING");
+            setStepStage(1, 33, "Complete the link, then you'll return here", "● ROUTING");
 
             setTimeout(() => {
                 window.location.href = SHORTENER_URL;
             }, 420);
+        }
+
+        function startKeyCountdown() {
+            if (isRedirecting) return;
+            isRedirecting = true;
+            if (!soundModal.classList.contains("hidden")) soundModal.classList.add("hidden");
+
+            let left = KEY_WAIT_SECONDS;
+            continueBtn.disabled = true;
+            statusTitle.textContent = "Key Generated";
+            setStepStage(3, 100, "Your key is ready • Opening in " + left + "s", "● READY");
+            continueBtn.textContent = "Opening key in " + left + "s";
+
+            const t = setInterval(() => {
+                left--;
+                if (left <= 0) {
+                    clearInterval(t);
+                    continueBtn.textContent = "Opening...";
+                    window.location.href = KEY_URL;
+                } else {
+                    continueBtn.textContent = "Opening key in " + left + "s";
+                    statusSub.textContent = "Your key is ready • Opening in " + left + "s";
+                }
+            }, 1000);
         }
 
         function openSocial(platform) {
