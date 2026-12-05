@@ -19,6 +19,9 @@
             --grad: linear-gradient(90deg, #9b7fe8 0%, #22d3ee 100%);
         }
 
+        * { -webkit-tap-highlight-color: transparent; }
+        html { background: var(--bg); }
+
         body {
             background: radial-gradient(circle at 50% 0%, #1d1448 0%, var(--bg-2) 40%, var(--bg) 100%);
             background-attachment: fixed;
@@ -33,60 +36,159 @@
             box-sizing: border-box;
         }
 
+        /* Halka grid background */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(155,127,232,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(155,127,232,0.05) 1px, transparent 1px);
+            background-size: 42px 42px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Chhoti glowing dots */
+        .spark { position: fixed; width: 4px; height: 4px; border-radius: 50%; pointer-events: none; z-index: 0; }
+        .spark.a { top: 22%; left: 8%;  background: var(--purple); box-shadow: 0 0 10px var(--purple); }
+        .spark.b { top: 38%; right: 7%; background: var(--cyan);   box-shadow: 0 0 10px var(--cyan); }
+        .spark.c { top: 68%; left: 5%;  background: var(--cyan);   box-shadow: 0 0 10px var(--cyan); }
+        .spark.d { top: 84%; right: 12%; background: var(--purple); box-shadow: 0 0 10px var(--purple); }
+
         .container {
             width: 100%;
             max-width: 400px;
             text-align: center;
-            margin-top: 50px;
+            margin-top: 10px;
+            position: relative;
+            z-index: 1;
         }
 
         /* --- UI Visibility Controls --- */
         #mainContainer { display: none; }
         #bypassContainer { display: none; }
 
-        /* --- BYPASS ERROR CARD --- */
+        /* --- Top bar --- */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 26px;
+            text-align: left;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .brand-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+            background: var(--card);
+            flex-shrink: 0;
+        }
+        .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .brand-name { font-weight: 800; letter-spacing: 2px; font-size: 14px; white-space: nowrap; }
+        .brand-sub { font-size: 8px; letter-spacing: 1.5px; color: var(--muted); margin-top: 3px; font-weight: 700; white-space: nowrap; }
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--card-border);
+            background: rgba(28,24,64,0.7);
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); flex-shrink: 0; }
+
+        /* --- BYPASS (SECURITY ALERT) CARD --- */
         .error-card {
             background: #26112d;
             border: 1px solid #5a2347;
             border-radius: 28px;
-            padding: 40px 30px;
+            padding: 36px 24px 28px;
             box-shadow: 0 10px 40px rgba(255, 93, 115, 0.12);
         }
-        .error-icon { font-size: 50px; margin-bottom: 20px; }
-        .error-title { color: var(--error); font-size: 24px; font-weight: bold; margin-bottom: 15px; }
+        .alert-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            border: 2px solid var(--error);
+            color: var(--error);
+            font-size: 32px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 24px rgba(255, 93, 115, 0.3);
+        }
+        .alert-tag { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 3px; margin-bottom: 10px; }
+        .error-title { color: var(--error); font-size: 26px; font-weight: 800; margin-bottom: 14px; letter-spacing: 1px; }
+        .error-text { color: #a89bb5; font-size: 14px; line-height: 1.6; margin: 0 0 22px; }
+        .error-card .tile { background: rgba(255,93,115,0.07); border-color: #5a2347; }
+        .error-card .tile b { color: var(--error); }
 
-        /* --- Logo circle with purple-to-cyan ring --- */
+        /* --- Logo with ring --- */
+        .hero {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(155,127,232,0.28);
+        }
+        .hero-arc {
+            position: absolute;
+            inset: 6px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--cyan);
+            border-right-color: var(--purple);
+            animation: spin 6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .hero-arc { animation: none; } }
+
         .key-icon {
             background: linear-gradient(var(--bg-2), var(--bg-2)) padding-box, linear-gradient(135deg, #9b7fe8, #22d3ee) border-box;
-            width: 85px;
-            height: 85px;
+            width: 100px;
+            height: 100px;
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            margin: -45px auto 15px;
+            margin: 0;
             border: 3px solid transparent;
             overflow: hidden;
             box-shadow: 0 0 30px rgba(155, 127, 232, 0.35);
             position: relative;
             z-index: 10;
         }
-
-        .key-icon img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+        .key-icon img { width: 100%; height: 100%; object-fit: cover; }
 
         @media (min-width: 768px) {
             .container { max-width: 450px; }
-            .key-icon { width: 110px; height: 110px; margin: -55px auto 20px; }
         }
 
         h1 {
-            font-size: 28px;
+            font-size: 30px;
             font-weight: 800;
-            margin-bottom: 8px;
+            margin: 0 0 8px;
             background: linear-gradient(90deg, #ffffff 0%, #22d3ee 100%);
             -webkit-background-clip: text;
             background-clip: text;
@@ -99,34 +201,111 @@
             background: var(--card);
             border: 1px solid var(--card-border);
             border-radius: 28px;
-            padding: 40px 30px 30px;
+            padding: 32px 22px 24px;
             text-align: center;
             box-shadow: 0 15px 50px rgba(8, 4, 30, 0.7);
             position: relative;
+            overflow: hidden;
+        }
+        .card > * { position: relative; z-index: 1; }
+        /* Tirchi glowing line */
+        .card::after {
+            content: "";
+            position: absolute;
+            top: -10%;
+            right: 16%;
+            width: 1px;
+            height: 130%;
+            background: linear-gradient(transparent, var(--cyan), transparent);
+            transform: rotate(-12deg);
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 0;
         }
 
-        h2 { font-size: 22px; margin-bottom: 12px; color: var(--cyan); font-weight: 700; }
-        .card-p { color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 25px; }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--card-border);
+            background: rgba(155,127,232,0.1);
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin-bottom: 16px;
+        }
+
+        h2 { font-size: 22px; margin: 0 0 12px; color: var(--cyan); font-weight: 700; }
+        .card-p { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0 0 22px; }
+
+        .ip-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 18px;
+            border-radius: 999px;
+            border: 1px solid var(--card-border);
+            background: rgba(18,14,46,0.8);
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            font-weight: 700;
+            margin-bottom: 20px;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .ip-pill b { font-family: 'Courier New', monospace; color: #ffffff; letter-spacing: 2px; font-size: 13px; }
+
+        .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+        .tile {
+            background: rgba(18,14,46,0.8);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 14px 14px;
+            text-align: left;
+        }
+        .tile small { display: block; font-size: 10px; letter-spacing: 2px; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+        .tile b { font-family: 'Courier New', monospace; font-size: 12px; color: var(--cyan); letter-spacing: 1px; }
+
+        .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--card-border), transparent); margin-bottom: 14px; }
+        .expires { font-family: 'Courier New', monospace; font-size: 12px; letter-spacing: 1px; color: var(--cyan); margin-bottom: 14px; }
+
+        .key-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 8px;
+            padding: 0 4px;
+        }
+        .key-label span:last-child { color: var(--cyan); }
 
         .key-box {
             background: #120e2e;
-            padding: 22px;
+            padding: 30px 14px;
             border-radius: 18px;
             border: 1px dashed var(--cyan);
-            margin-bottom: 25px;
+            margin-bottom: 20px;
             position: relative;
             overflow: hidden;
+            box-shadow: inset 0 0 24px rgba(34,211,238,0.06);
         }
 
         #finalKey {
             color: var(--cyan);
             font-family: 'Courier New', monospace;
-            font-size: 19px;
+            font-size: clamp(15px, 4.8vw, 19px);
             font-weight: bold;
             letter-spacing: 1px;
+            overflow-wrap: anywhere;
         }
 
-        /* --- Gradient button (same style as the screenshot) --- */
+        /* --- Gradient button --- */
         .btn {
             width: 100%;
             padding: 18px;
@@ -147,16 +326,7 @@
             box-shadow: 0 10px 28px rgba(34, 211, 238, 0.35);
         }
 
-        .btn-red { background: var(--error); color: white; margin-top: 20px; box-shadow: 0 8px 24px rgba(255, 93, 115, 0.2); }
-
-        .footer {
-            margin-top: 80px;
-            color: #4a4580;
-            font-size: 10px;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            font-weight: bold;
-        }
+        .btn-red { background: var(--error); color: white; margin-top: 0; box-shadow: 0 8px 24px rgba(255, 93, 115, 0.2); }
 
         /* --- Social buttons (Telegram / YouTube) --- */
         .social { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
@@ -190,6 +360,17 @@
             box-shadow: 0 8px 24px rgba(34,211,238,0.12);
         }
 
+        .card-foot { margin-top: 20px; font-size: 10px; letter-spacing: 2px; color: var(--muted); font-weight: 700; }
+
+        .footer {
+            margin-top: 60px;
+            color: #4a4580;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
         /* --- Music toggle --- */
         .music-btn {
             position: fixed;
@@ -211,19 +392,51 @@
 </head>
 <body>
 
+<div class="spark a"></div>
+<div class="spark b"></div>
+<div class="spark c"></div>
+<div class="spark d"></div>
+
 <div class="container">
     <div id="mainContainer">
-        <div class="key-icon">
-            <img src="./assets/logo.png" alt="ALPHA">
+
+        <div class="topbar">
+            <div class="brand">
+                <div class="brand-logo"><img src="./assets/logo.png" alt="ALPHA"></div>
+                <div>
+                    <div class="brand-name">ALPHA MODZ</div>
+                    <div class="brand-sub">KEY GENERATION SYSTEM</div>
+                </div>
+            </div>
+            <div class="status-pill"><span class="dot"></span>SYSTEM ONLINE</div>
+        </div>
+
+        <div class="hero">
+            <div class="hero-arc"></div>
+            <div class="key-icon">
+                <img src="./assets/logo.png" alt="ALPHA">
+            </div>
         </div>
 
         <h1>Access Unlocked</h1>
         <p class="subtitle">Your device-locked license key is ready.</p>
 
         <div class="card">
+            <div class="pill"><span class="dot"></span>GENERATION SUCCESS</div>
             <h2>Generation Success!</h2>
             <p class="card-p">This key is locked to your device. Share it, and it won't work for others.</p>
 
+            <div class="ip-pill"><span class="dot"></span>YOUR IP <span>&bull;</span> <b id="ipText">FETCHING...</b></div>
+
+            <div class="tiles">
+                <div class="tile"><small>SECURITY</small><b>DEVICE LOCKED</b></div>
+                <div class="tile"><small>VALIDITY</small><b>DAILY KEY</b></div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="expires">EXPIRES: <span id="expiresText">--</span></div>
+
+            <div class="key-label"><span>YOUR ACCESS KEY</span><span>SECURE</span></div>
             <div class="key-box">
                 <span id="finalKey">SECURE FETCHING...</span>
             </div>
@@ -242,21 +455,27 @@
                     Subscribe on YouTube
                 </a>
             </div>
+
+            <div class="card-foot"><span class="dot" style="display:inline-block;margin-right:8px;vertical-align:middle"></span>DAILY KEY &bull; SECURE KEY SYSTEM</div>
         </div>
     </div>
 
     <div id="bypassContainer">
         <div class="error-card">
-            <div class="error-icon">🚫</div>
-            <div class="error-title">Bypass Detected!</div>
-            <p style="color:#888; font-size: 14px; line-height: 1.5;">Direct access is prohibited. Please use the official link from the script to generate your key.</p>
+            <div class="alert-icon">!</div>
+            <div class="alert-tag">SECURITY ALERT</div>
+            <div class="error-title">ACCESS DENIED</div>
+            <p class="error-text">Direct access to the key generation system is restricted. Please complete the required steps using the official access route.</p>
+            <div class="tiles">
+                <div class="tile"><small>&#128274; PROTECTED</small><b>DEVICE VERIFICATION</b></div>
+                <div class="tile"><small>&#10003; REQUIRED</small><b>OFFICIAL ACCESS</b></div>
+            </div>
             <button class="btn btn-red" onclick="location.href='steps.html'">RETURN TO STEPS</button>
         </div>
     </div>
 
     <div class="footer">UNKNOWN MODZ SECURITY SYSTEM</div>
 </div>
-
 
 <audio id="bgMusic" src="./assets/music.mp3" loop preload="auto"></audio>
 <button class="music-btn" id="musicBtn" onclick="toggleMusic()" aria-label="Music on/off">🔊</button>
@@ -286,6 +505,8 @@
         const response = await fetch('https://api.ipify.org?format=json');
         const data = await response.json();
         const ip = data.ip;
+        const ipEl = document.getElementById('ipText');
+        if (ipEl) ipEl.innerText = ip;
 
         // Aaj ki Date (Daily expiry ke liye)
         const day = Math.floor(Date.now() / 86400000);
@@ -315,6 +536,8 @@
 
     } catch (err) {
         document.getElementById('finalKey').innerText = "CONNECT TO INTERNET";
+        const ipEl2 = document.getElementById('ipText');
+        if (ipEl2) ipEl2.innerText = "UNAVAILABLE";
     }
 }
 
@@ -390,6 +613,19 @@
     startMusic();
     window.addEventListener('load', () => { if (bgMusic.paused) startMusic(); });
     updateMusicBtn();
+
+
+    // --- Key expiry time (key har din UTC din badalne par naya banti hai) ---
+    function showExpiry() {
+        const el = document.getElementById('expiresText');
+        if (!el) return;
+        const next = (Math.floor(Date.now() / 86400000) + 1) * 86400000;
+        el.innerText = new Date(next).toLocaleString('en-US', {
+            month: 'short', day: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
+        });
+    }
+    showExpiry();
 
     window.onload = checkSecurity;
 </script>
