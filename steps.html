@@ -877,6 +877,47 @@
             *, *::before, *::after { animation-delay: 0s !important; }
             .orb, .fx-layer, .grid-bg, .confetti, .trail, .ripple { display: none !important; }
         }
+
+        /* =============================================================
+           PERFORMANCE FIX (lag hatane ke liye) - sabse neeche, sab override
+           ============================================================= */
+        /* 1) Heavy blur / backdrop-filter hata diye (mobile pe sabse zyada lag yahi karte hain) */
+        .orb { filter: none !important; }
+        .orb.o1 { background: radial-gradient(circle, rgba(140,122,230,0.38) 0%, rgba(140,122,230,0) 70%); }
+        .orb.o2 { background: radial-gradient(circle, rgba(34,211,238,0.28) 0%, rgba(34,211,238,0) 70%); }
+        .orb.o3 { background: radial-gradient(circle, rgba(168,85,247,0.22) 0%, rgba(168,85,247,0) 70%); }
+        .topbar, .main-card, .audio-fab, .modal-backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        .modal-backdrop { background: rgba(5, 4, 12, 0.94); }
+        .modal-backdrop.hidden { visibility: hidden; pointer-events: none; transition: opacity 0.4s ease, visibility 0s linear 0.4s; }
+
+        /* 2) Infinite animations jo har frame repaint karti thi (box-shadow, letter-spacing, background-position, conic border) band */
+        .main-card { animation: fadeSlideUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .main-card::before { animation: none; }
+        .ready-pill { animation: none; }
+        .ready-pill.pop { animation: pillPop 0.5s ease-out; }
+        .badge { animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        h1 { animation: fadeSlideUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .brand img { animation: none; }
+        .shield-box { animation: none; }
+        .step-item.active .step-num { animation: numPop 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+        .policy-box { animation: fadeSlideUp 0.6s cubic-bezier(0.22,1,0.36,1) 1.05s backwards; }
+        .enter-hint kbd { animation: none; }
+        .footer-note { animation: fadeSlideUp 1s cubic-bezier(0.22,1,0.36,1) both; opacity: 0.85; }
+        .audio-fab.playing { animation: none; }
+        .modal-card .primary-btn { animation: fadeSlideUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.45s backwards; }
+        .progress-fill::before { animation: none; }
+        .clock.tick { animation: none; }
+
+        /* 3) Text swap me blur filter hata diya */
+        @keyframes textSwap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+        /* 4) Mobile / touch devices pe extra halka */
+        @media (max-width: 768px), (hover: none) {
+            .bg-canvas, .grid-bg, .orb.o3, .hero-arc2, .hero-logo-wrap::before { animation: none !important; }
+            .grid-bg, .orb.o3 { display: none; }
+            .hero-logo-wrap { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+            .main-card { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7); }
+        }
     </style>
 </head>
 <body>
@@ -942,21 +983,21 @@
                         <div class="step-num">1</div>
                         <div>
                             <div class="step-name">Subscribe on YouTube</div>
-                            <div class="step-desc">Subscribe, then come back to this page</div>
+                            <div class="step-desc">Subscribe to our channel first</div>
                         </div>
                     </div>
                     <div class="step-item">
                         <div class="step-num">2</div>
                         <div>
                             <div class="step-name">Complete the shortener link</div>
-                            <div class="step-desc">Finish the link, you will come back here</div>
+                            <div class="step-desc">Finish the link to continue</div>
                         </div>
                     </div>
                     <div class="step-item">
                         <div class="step-num">3</div>
                         <div>
-                            <div class="step-name">Get your key</div>
-                            <div class="step-desc">Tap to receive your key</div>
+                            <div class="step-name">Receive your key</div>
+                            <div class="step-desc">Delivered instantly</div>
                         </div>
                     </div>
                 </div>
@@ -997,12 +1038,8 @@
     <script>
         // 👇 Apni shortener link yahan paste karo (Step 2 mein yahi khulegi)
         const SHORTENER_URL = "https://t.me/Alphaxmodofficial";
-        // 👇 Step 3 ka link (Get Key) yahan paste karo
-        const KEY_URL = "https://piyushshaw937-cmyk.github.io/DEMO-KEY-TXT/index.html?source=official";
-        const KEY_WAIT_SECONDS = 3; // Step 3 par 100% ke baad countdown
+        const YT_WAIT_SECONDS = 10; // YouTube step ke baad kitne second wait
         const YT_DONE_KEY = "alpha_yt_done";
-        const SHORT_START_KEY = "alpha_short_started";
-        // Shortener ka destination yeh hona chahiye: <is page ka link>?verified=1
         const YOUTUBE_URL = "https://youtube.com/@alphaxmod1?feature=shared";
         const TELEGRAM_URL = "https://t.me/+4b0xpjmStexmMjU1";
 
@@ -1038,7 +1075,7 @@
 
         function createParticles() {
             const container = document.getElementById("particleContainer");
-            for (let i = 0; i < 25; i++) {
+            for (let i = 0; i < 10; i++) {
                 const particle = document.createElement("div");
                 particle.className = "particle";
                 const size = Math.random() * 4 + 2;
@@ -1085,22 +1122,13 @@
             if (pillText) readyPill.textContent = pillText;
         }
 
-        let stage = 0; // 0 = YouTube baaki, 1 = YouTube gaya (wapas aane ka wait), 2 = shortener ready, 3 = key ready
-        let leftPage = false;
-
-        function lsGet(k) { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } }
-        function lsSet(k) { try { localStorage.setItem(k, "1"); } catch (e) {} }
+        let stage = 0; // 0 = YouTube baaki, 1 = wait chal raha, 2 = shortener ke liye ready
+        let ytTimer = null;
 
         function runStepSequence() {
-            const params = new URLSearchParams(location.search);
-            const backFromShortener = params.get("verified") === "1" && lsGet(SHORT_START_KEY);
-            if (params.has("verified") && window.history.replaceState) {
-                window.history.replaceState(null, "", location.pathname);
-            }
-
-            if (backFromShortener && lsGet(YT_DONE_KEY)) {
-                finishShortenerStep();
-            } else if (lsGet(YT_DONE_KEY)) {
+            let done = false;
+            try { done = localStorage.getItem(YT_DONE_KEY) === "1"; } catch (e) {}
+            if (done) {
                 finishYoutubeStep();
             } else {
                 setTimeout(() => {
@@ -1111,48 +1139,57 @@
         }
 
         function finishYoutubeStep() {
-            if (stage >= 2) return;
             stage = 2;
-            lsSet(YT_DONE_KEY);
-            statusTitle.textContent = "YouTube Verified";
-            setStepStage(1, 33, "Step 2 of 3 • Complete the shortener link", "● STEP 2");
+            try { localStorage.setItem(YT_DONE_KEY, "1"); } catch (e) {}
+            statusTitle.textContent = "YouTube Step Complete";
+            if (ytTimer) { clearInterval(ytTimer); ytTimer = null; }
+            // Banda YouTube se wapas aaya => processing seedha 100%
+            setStepStage(2, 100, "Step 2 of 3 • Complete the shortener link", "● READY");
             continueBtn.disabled = false;
             continueBtn.textContent = "Step 2: Continue to Verification ➔";
         }
 
-        function finishShortenerStep() {
-            stage = 3;
-            statusTitle.textContent = "Shortener Verified";
-            setStepStage(2, 66, "Step 3 of 3 • Get your key", "● STEP 3");
-            continueBtn.disabled = false;
-            continueBtn.textContent = "Step 3: Get Your Key 🔑";
-        }
+        let wasHidden = false;
 
         function startYoutubeStep() {
             stage = 1;
-            leftPage = false;
-            statusTitle.textContent = "Waiting for Subscribe";
-            statusSub.textContent = "Subscribe, then come back to this page";
-            continueBtn.disabled = true;
-            continueBtn.textContent = "Subscribe & come back...";
+            wasHidden = false;
             window.open(YOUTUBE_URL, "_blank", "noopener,noreferrer");
+            continueBtn.disabled = true;
+            statusTitle.textContent = "Waiting for Subscribe";
+            let left = YT_WAIT_SECONDS;
+            const paint = () => {
+                continueBtn.textContent = "Checking subscription... " + left + "s";
+                statusSub.textContent = "Subscribe & come back • " + left + "s";
+            };
+            paint();
+            ytTimer = setInterval(() => {
+                left--;
+                if (left <= 0) {
+                    clearInterval(ytTimer);
+                    finishYoutubeStep();
+                } else {
+                    paint();
+                }
+            }, 1000);
         }
 
-        // User YouTube par jaakar wapas website par aaye -> step 1 verify
-        function onReturn() {
-            if (stage !== 1) return;
-            if (document.hidden) { leftPage = true; return; }
-            if (leftPage) finishYoutubeStep();
-        }
-        document.addEventListener("visibilitychange", onReturn);
-        window.addEventListener("blur", () => { if (stage === 1) leftPage = true; });
-        window.addEventListener("focus", () => { if (stage === 1 && leftPage) finishYoutubeStep(); });
+        // Banda YouTube se website pe wapas aaye to turant processing 100%
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) {
+                wasHidden = true;
+            } else if (stage === 1 && wasHidden) {
+                finishYoutubeStep();
+            }
+        });
+        window.addEventListener("pageshow", () => {
+            if (stage === 1 && wasHidden) finishYoutubeStep();
+        });
 
         function handleContinue() {
             if (isRedirecting) return;
             if (stage === 0) startYoutubeStep();
-            else if (stage === 2) startShortener();
-            else if (stage === 3) startKeyCountdown();
+            else if (stage === 2) startVerification();
         }
 
         function syncAudioIcon() {
@@ -1186,44 +1223,22 @@
             }
         }
 
-        function startShortener() {
+        function startVerification() {
             if (isRedirecting) return;
             isRedirecting = true;
-            if (!soundModal.classList.contains("hidden")) soundModal.classList.add("hidden");
 
-            lsSet(SHORT_START_KEY);
+            if (!soundModal.classList.contains("hidden")) {
+                soundModal.classList.add("hidden");
+            }
+
             continueBtn.disabled = true;
             continueBtn.textContent = "Opening Link...";
             statusTitle.textContent = "Opening Shortener";
-            setStepStage(1, 33, "Complete the link, then you'll return here", "● ROUTING");
+            setStepStage(2, 100, "Opening shortener link...", "● ROUTING");
 
             setTimeout(() => {
                 window.location.href = SHORTENER_URL;
             }, 420);
-        }
-
-        function startKeyCountdown() {
-            if (isRedirecting) return;
-            isRedirecting = true;
-            if (!soundModal.classList.contains("hidden")) soundModal.classList.add("hidden");
-
-            let left = KEY_WAIT_SECONDS;
-            continueBtn.disabled = true;
-            statusTitle.textContent = "Key Generated";
-            setStepStage(3, 100, "Your key is ready • Opening in " + left + "s", "● READY");
-            continueBtn.textContent = "Opening key in " + left + "s";
-
-            const t = setInterval(() => {
-                left--;
-                if (left <= 0) {
-                    clearInterval(t);
-                    continueBtn.textContent = "Opening...";
-                    window.location.href = KEY_URL;
-                } else {
-                    continueBtn.textContent = "Opening key in " + left + "s";
-                    statusSub.textContent = "Your key is ready • Opening in " + left + "s";
-                }
-            }, 1000);
         }
 
         function openSocial(platform) {
@@ -1248,7 +1263,7 @@
         bgMusic.addEventListener("volumechange", syncAudioIcon);
 
         updateClock(false);
-        setInterval(() => updateClock(true), 1000);
+        setInterval(() => updateClock(false), 1000);
         createParticles();
         syncAudioIcon();
         runStepSequence();
@@ -1277,7 +1292,7 @@
 
         // Har tap par chhoti chingariyan + buttons par ripple
         document.addEventListener("pointerdown", function (e) {
-            fxBurstAt(e.clientX, e.clientY, 7, 18, 48, "sm");
+            fxBurstAt(e.clientX, e.clientY, 4, 18, 40, "sm");
             const t = e.target.closest ? e.target.closest(".primary-btn, .social-btn") : null;
             if (t && !t.disabled) {
                 const r = t.getBoundingClientRect();
@@ -1290,21 +1305,6 @@
             }
         }, { passive: true });
 
-        // Ungli / mouse ke peeche chamakti trail
-        let fxLastTrail = 0;
-        document.addEventListener("pointermove", function (e) {
-            if (fxReduce) return;
-            const now = performance.now();
-            if (now - fxLastTrail < 45) return;
-            fxLastTrail = now;
-            const tr = document.createElement("span");
-            tr.className = "trail";
-            tr.style.left = e.clientX + "px";
-            tr.style.top = e.clientY + "px";
-            document.body.appendChild(tr);
-            setTimeout(() => tr.remove(), 850);
-        }, { passive: true });
-
         // Social buttons: click animation
         document.querySelectorAll(".social-btn").forEach(function (b) {
             b.addEventListener("click", function () {
@@ -1313,7 +1313,7 @@
                 setTimeout(() => b.classList.remove("sent"), 900);
             });
         });
-        continueBtn.addEventListener("click", function () { fxBurst(continueBtn, 24); });
+        continueBtn.addEventListener("click", function () { fxBurst(continueBtn, 14); });
 
         // Text badalte hi animation
         function fxWatch(el, fn) {
@@ -1326,7 +1326,7 @@
         fxWatch(readyPill, function () {
             readyPill.classList.remove("pop"); void readyPill.offsetWidth; readyPill.classList.add("pop");
             if (readyPill.textContent.indexOf("READY") > -1) {
-                fxBurst(readyPill, 26);
+                fxBurst(readyPill, 16);
                 const sb = document.querySelector(".shield-box");
                 if (sb) { sb.classList.add("flip"); setTimeout(() => sb.classList.remove("flip"), 900); }
             }
@@ -1337,13 +1337,13 @@
         (function () {
             const layer = document.getElementById("fxLayer");
             if (!layer || fxReduce) return;
-            for (let i = 0; i < 5; i++) {
+            for (let i = 0; i < 2; i++) {
                 const st = document.createElement("span");
                 st.className = "star";
                 st.style.cssText = "top:" + (Math.random() * 45) + "%;left:" + (Math.random() * 70) + "%;animation-duration:" + (6 + Math.random() * 6) + "s;animation-delay:" + (-Math.random() * 10) + "s;";
                 layer.appendChild(st);
             }
-            for (let i = 0; i < 16; i++) {
+            for (let i = 0; i < 6; i++) {
                 const d = document.createElement("span");
                 d.className = "tw";
                 const c = fxCols[i % 3];
