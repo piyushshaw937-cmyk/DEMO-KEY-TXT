@@ -5,24 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Key Generated | Alpha Modz</title>
     <style>
-        :root { --bg: #000000; --card: #121212; --text: #ffffff; --accent: #00ff88; --error: #ff4444; }
-        
-        body { 
-            background-color: var(--bg); 
-            color: var(--text); 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            min-height: 100vh; 
-            margin: 0; 
+        :root {
+            --bg: #0e0a22;
+            --bg-2: #160f33;
+            --card: #1c1840;
+            --card-border: #2f2a62;
+            --text: #ffffff;
+            --muted: #9b98bd;
+            --cyan: #22d3ee;
+            --purple: #9b7fe8;
+            --accent: #22d3ee;
+            --error: #ff5d73;
+            --grad: linear-gradient(90deg, #9b7fe8 0%, #22d3ee 100%);
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 0%, #1d1448 0%, var(--bg-2) 40%, var(--bg) 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
             padding: 20px;
             box-sizing: border-box;
         }
 
-        .container { 
-            width: 100%; 
-            max-width: 400px; 
+        .container {
+            width: 100%;
+            max-width: 400px;
             text-align: center;
             margin-top: 50px;
         }
@@ -32,28 +45,29 @@
         #bypassContainer { display: none; }
 
         /* --- BYPASS ERROR CARD --- */
-        .error-card { 
-            background: #1a0a0a; 
-            border: 1px solid #441111; 
-            border-radius: 28px; 
-            padding: 40px 30px; 
-            box-shadow: 0 10px 40px rgba(255,0,0,0.1);
+        .error-card {
+            background: #26112d;
+            border: 1px solid #5a2347;
+            border-radius: 28px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 40px rgba(255, 93, 115, 0.12);
         }
         .error-icon { font-size: 50px; margin-bottom: 20px; }
         .error-title { color: var(--error); font-size: 24px; font-weight: bold; margin-bottom: 15px; }
 
-        .key-icon { 
-            background: #1a1a1a; 
-            width: 85px; 
-            height: 85px; 
-            border-radius: 50%; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            margin: -45px auto 15px; 
-            border: 1px solid #333; 
-            overflow: hidden; 
-            box-shadow: 0 0 25px rgba(0, 255, 136, 0.1);
+        /* --- Logo circle with purple-to-cyan ring --- */
+        .key-icon {
+            background: linear-gradient(var(--bg-2), var(--bg-2)) padding-box, linear-gradient(135deg, #9b7fe8, #22d3ee) border-box;
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: -45px auto 15px;
+            border: 3px solid transparent;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(155, 127, 232, 0.35);
             position: relative;
             z-index: 10;
         }
@@ -69,69 +83,130 @@
             .key-icon { width: 110px; height: 110px; margin: -55px auto 20px; }
         }
 
-        h1 { font-size: 28px; font-weight: bold; margin-bottom: 8px; }
-        .subtitle { color: #888; font-size: 14px; margin-bottom: 30px; }
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #ffffff 0%, #22d3ee 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+        .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 30px; }
 
-        .card { 
-            background: var(--card); 
-            border: 1px solid #222; 
-            border-radius: 28px; 
-            padding: 40px 30px 30px; 
-            text-align: center; 
-            box-shadow: 0 15px 50px rgba(0,0,0,0.6); 
+        .card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 40px 30px 30px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(8, 4, 30, 0.7);
             position: relative;
         }
 
-        h2 { font-size: 22px; margin-bottom: 12px; color: var(--accent); font-weight: 700; }
-        .card-p { color: #999; font-size: 14px; line-height: 1.6; margin-bottom: 25px; }
+        h2 { font-size: 22px; margin-bottom: 12px; color: var(--cyan); font-weight: 700; }
+        .card-p { color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 25px; }
 
-        .key-box { 
-            background: #000; 
-            padding: 22px; 
-            border-radius: 18px; 
-            border: 1px dashed var(--accent); 
-            margin-bottom: 25px; 
-            position: relative; 
-            overflow: hidden; 
-        }
-        
-        #finalKey { 
-            color: var(--accent); 
-            font-family: 'Courier New', monospace; 
-            font-size: 19px; 
-            font-weight: bold; 
-            letter-spacing: 1px; 
-        }
-        
-        .btn { 
-            width: 100%; 
-            padding: 18px; 
-            background: #ffffff; 
-            color: #000; 
-            border: none; 
-            border-radius: 16px; 
-            font-size: 16px; 
-            font-weight: 800; 
-            cursor: pointer; 
-            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        .key-box {
+            background: #120e2e;
+            padding: 22px;
+            border-radius: 18px;
+            border: 1px dashed var(--cyan);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
         }
 
-        .btn:hover { 
-            transform: scale(1.03); 
-            background: var(--accent); 
-            box-shadow: 0 10px 20px rgba(0,255,136,0.2);
+        #finalKey {
+            color: var(--cyan);
+            font-family: 'Courier New', monospace;
+            font-size: 19px;
+            font-weight: bold;
+            letter-spacing: 1px;
         }
 
-        .btn-red { background: var(--error); color: white; margin-top: 20px; }
-
-        .footer { 
-            margin-top: 80px; 
-            color: #333; 
-            font-size: 10px; 
-            letter-spacing: 2px; 
-            text-transform: uppercase; 
-            font-weight: bold; 
+        /* --- Gradient button (same style as the screenshot) --- */
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--grad);
+            color: #0e0a22;
+            border: none;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 24px rgba(34, 211, 238, 0.18);
         }
+
+        .btn:hover {
+            transform: scale(1.03);
+            filter: brightness(1.08);
+            box-shadow: 0 10px 28px rgba(34, 211, 238, 0.35);
+        }
+
+        .btn-red { background: var(--error); color: white; margin-top: 20px; box-shadow: 0 8px 24px rgba(255, 93, 115, 0.2); }
+
+        .footer {
+            margin-top: 80px;
+            color: #4a4580;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        /* --- Social buttons (Telegram / YouTube) --- */
+        .social { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+        .btn-social {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-sizing: border-box;
+            width: 100%;
+            padding: 18px;
+            border-radius: 18px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-social svg { width: 26px; height: 26px; flex-shrink: 0; fill: #ffffff; }
+        .btn-social:hover { transform: scale(1.03); filter: brightness(1.15); }
+        .btn-telegram {
+            background: linear-gradient(135deg, rgba(155,127,232,0.45), rgba(155,127,232,0.22));
+            border: 1px solid rgba(155,127,232,0.55);
+            box-shadow: 0 8px 24px rgba(155,127,232,0.15);
+        }
+        .btn-youtube {
+            background: linear-gradient(135deg, rgba(34,211,238,0.32), rgba(34,211,238,0.14));
+            border: 1px solid rgba(34,211,238,0.5);
+            box-shadow: 0 8px 24px rgba(34,211,238,0.12);
+        }
+
+        /* --- Music toggle --- */
+        .music-btn {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 1px solid var(--card-border);
+            background: rgba(28,24,64,0.9);
+            color: var(--cyan);
+            font-size: 22px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 6px 20px rgba(8,4,30,0.6);
+        }
+        .music-btn.off { color: var(--muted); }
     </style>
 </head>
 <body>
@@ -156,6 +231,17 @@
             <button class="btn" id="copyBtn" onclick="copyKey()">
                 COPY TO CLIPBOARD
             </button>
+
+            <div class="social">
+                <a class="btn-social btn-telegram" href="https://t.me/+4b0xpjmStexmMjU1" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 3.3a1.3 1.3 0 0 0-1.35-.2L2.7 10.1c-1.2.5-1.2 1.2-.2 1.5l4.6 1.4 1.8 5.5c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.2-2.1 4.6 3.4c.8.5 1.5.2 1.7-.8l3-14.2c.3-1.2-.4-1.8-1.2-1.8zM8.6 12.6l9.9-6.2c.5-.3.9-.1.6.2l-8.1 7.3-.3 3.4-2.1-4.7z"/></svg>
+                    Join Telegram
+                </a>
+                <a class="btn-social btn-youtube" href="https://youtube.com/@alphaxmod1?feature=shared" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>
+                    Subscribe on YouTube
+                </a>
+            </div>
         </div>
     </div>
 
@@ -170,6 +256,10 @@
 
     <div class="footer">UNKNOWN MODZ SECURITY SYSTEM</div>
 </div>
+
+
+<audio id="bgMusic" src="./assets/music.mp3" loop preload="auto"></audio>
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()" aria-label="Music on/off">🔊</button>
 
 <script>
     async function checkSecurity() {
@@ -237,13 +327,69 @@
         navigator.clipboard.writeText(keyText).then(() => {
             const btn = document.getElementById('copyBtn');
             btn.innerText = "COPIED SUCCESSFULLY! ✅";
-            btn.style.background = "#00ff88";
+            btn.style.background = "#22d3ee";
             setTimeout(() => { 
                 btn.innerText = "COPY TO CLIPBOARD"; 
-                btn.style.background = "#ffffff";
+                btn.style.background = "";
             }, 2000);
         });
     }
+
+
+    // --- Background music ---
+    const bgMusic = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    let musicWanted = true;
+
+    function updateMusicBtn() {
+        const audible = !bgMusic.paused && !bgMusic.muted;
+        musicBtn.innerText = audible ? "🔊" : "🔇";
+        musicBtn.classList.toggle('off', !audible);
+    }
+
+    // Page khulte hi music start: pehle awaaz ke saath try karta hai,
+    // agar browser roke to muted start karta hai aur pehle touch par awaaz on kar deta hai
+    function startMusic() {
+        if (!musicWanted) return;
+        bgMusic.volume = 0.5;
+        bgMusic.muted = false;
+        bgMusic.play().then(updateMusicBtn).catch(() => {
+            bgMusic.muted = true;
+            bgMusic.play().then(updateMusicBtn).catch(() => {});
+        });
+    }
+
+    function unmuteOnTouch(e) {
+        if (e && e.target && e.target.closest && e.target.closest('#musicBtn')) return;
+        if (!musicWanted) return;
+        bgMusic.muted = false;
+        if (bgMusic.paused) bgMusic.play().catch(() => {});
+        updateMusicBtn();
+        if (!bgMusic.paused && !bgMusic.muted) {
+            ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown', 'scroll', 'wheel']
+                .forEach(evt => document.removeEventListener(evt, unmuteOnTouch));
+        }
+    }
+
+    function toggleMusic() {
+        if (bgMusic.paused || bgMusic.muted) {
+            musicWanted = true;
+            bgMusic.muted = false;
+            bgMusic.play().then(updateMusicBtn).catch(() => {});
+        } else {
+            musicWanted = false;
+            bgMusic.pause();
+        }
+        updateMusicBtn();
+    }
+
+    ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown', 'scroll', 'wheel']
+        .forEach(evt => document.addEventListener(evt, unmuteOnTouch, { passive: true }));
+    bgMusic.addEventListener('play', updateMusicBtn);
+    bgMusic.addEventListener('pause', updateMusicBtn);
+    startMusic();
+    window.addEventListener('load', () => { if (bgMusic.paused) startMusic(); });
+    updateMusicBtn();
 
     window.onload = checkSecurity;
 </script>
